@@ -39,6 +39,9 @@ export default {
     only_here: 'ホストにLANのアドレスがないため、スマホから接続できません。',
   },
   ready: {
+    starts: '最初の歌詞：「{line}」',
+    parts: '歌う人の割り当て',
+    swap_parts: 'パートを入れ替え',
     start: '開始',
     wait: 'カウント停止',
     starting: '{n}秒後に開始',

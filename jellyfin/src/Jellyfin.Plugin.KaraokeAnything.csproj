@@ -4,7 +4,7 @@
        tells them apart, so that Jellyfin prefers the newest one it can run. -->
   <PropertyGroup>
     <Jellyfin Condition="'$(Jellyfin)' == ''">12</Jellyfin>
-    <PluginVersion>1.1.0</PluginVersion>
+    <PluginVersion>1.2.0</PluginVersion>
     <Version>$(PluginVersion).$(Jellyfin)</Version>
     <AssemblyVersion>$(Version)</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>

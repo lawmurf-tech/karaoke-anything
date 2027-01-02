@@ -210,6 +210,16 @@ export function alternate(lines: readonly Pick<Line, 'background'>[], parts: rea
     .map((l) => (l.background ? parts[Math.max(0, n) % parts.length] : parts[++n % parts.length]))
     .join('');
 }
+/** What a custom assignment starts with: the parts of a duet, if there is somebody for each. */
+export function ownPlan(
+  lines: readonly Pick<Line, 'background' | 'part'>[],
+  parts: readonly Part[],
+) {
+  const duet = lines.some((l) => l.part !== lines[0].part);
+  return duet && lines.every((l) => l.part === 'all' || parts.includes(l.part))
+    ? lines.map((l) => (l.part === 'all' ? '*' : l.part)).join('')
+    : alternate(lines, parts);
+}
 /**
  * Give the selected lines to `who` (a part letter, or `*` for together). Background harmonies
  * follow the singer of the previous line.

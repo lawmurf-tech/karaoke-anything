@@ -12,6 +12,12 @@ describe('singer colours', () => {
     expect(c.a).not.toBe(c.b);
     expect(c.all).toBe('#ffffff');
   });
+  it('show the lines for both singers of a duet, in every theme', () => {
+    for (const th of Object.values(THEMES)) {
+      const c = singerColors(th.colors, 2, true);
+      for (const other of ['#ffffff', c.a, c.b]) expect(distance(c.all, other)).toBeGreaterThan(9);
+    }
+  });
   it('are different for all eight people of a relay, in every theme', () => {
     for (const th of Object.values(THEMES)) {
       const c = singerColors(th.colors, 8),

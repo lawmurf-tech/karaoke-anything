@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     ArrowLeftRight,
+    ListChecks,
     LogOut,
     Mic,
     Play,
@@ -22,6 +23,7 @@
   import { keyText } from '@/lib/ui/format';
   import { queue } from '@/app/queue/state.svelte';
   import RecordSwitch from '@/app/queue/Record.svelte';
+  import Parts from '@/app/queue/Parts.svelte';
   import SharedMic from '@/app/queue/SharedMic.svelte';
   import type { QueueItem } from '@/lib/api/types';
   import Cover from '@/lib/ui/Cover.svelte';
@@ -110,6 +112,43 @@
         singers: x.singers ?? null,
       });
   };
+  /** The first words of each part, so that two people can tell whose lines are whose. */
+  const duet = $derived(
+      !item?.relay && stage.singers.length > 1 && (stage.prep?.parts.length ?? 0) > 1,
+    ),
+    starts = (i: number) => {
+      const part = stage.joined ? item?.singers[i]?.part : stage.singers[i]?.scorePart,
+        own = duet ? (stage.prep?.lines.filter((l) => l.part === part && !l.background) ?? []) : [],
+        // "Ooh" says nothing about whose line it is.
+        l = own.find((l) => l.tokens.length > 2) ?? own[0];
+      return l
+        ? l.tokens
+            .map((x) => x.text)
+            .join('')
+            .trim()
+        : '';
+    },
+    swapParts = () => {
+      const [a, b] = item!.singers;
+      change({
+        singers: [
+          { ...a, part: b.part },
+          { ...b, part: a.part },
+        ],
+      });
+    };
+  let parting = $state(false);
+  const fixable = $derived(
+    !trial &&
+      !!item &&
+      !item.relay &&
+      item.singers.length > 1 &&
+      !stage.noChart &&
+      !stage.simple &&
+      !item.song.temporary &&
+      !!session.me &&
+      !session.isGuest,
+  );
   const fixed = $derived(!item || !!queue.can.edit(item)),
     scorable = $derived(
       !stage.simple && !stage.noChart && session.info?.features.scoring !== false,
@@ -180,6 +219,7 @@
     };
 </script>
 
+{#if fixable && item}<Parts bind:open={parting} song={item.song} singers={item.singers} />{/if}
 {#if item && song}
   <div data-skin="ready" class={['ready', { crowd: stage.singers.length > 2 || !!item.relay }]}>
     <header>
@@ -203,7 +243,8 @@
         duo: stage.singers.length === 2,
       }}
     >
-      {#each stage.singers as s (s.part)}{const m = $derived(micFor(s))}
+      {#each stage.singers as s, i (s.part)}{const m = $derived(micFor(s)),
+          line = $derived(starts(i))}
         <li>
           {#if s.profile}<ProfileCard
               profile={s.profile}
@@ -218,6 +259,9 @@
                     ? 'lg'
                     : 'stage'}
             />{:else}<b class="anon">{stage.name(s)}</b>{/if}
+          {#if line}<p class="starts cut" style:color="var(--{s.part})">
+              {t('stage.ready.starts', { line })}
+            </p>{/if}
           {#if stage.joined && s !== stage.singers[0]}{:else if m}<div class="lv">
               <Mic size={20} aria-hidden="true" /><span class="which">
                 <b>
@@ -296,7 +340,21 @@
             }}
           >
             <UsersRound size={20} />{t('stage.ready.recast')}
-          </Button>{#if stage.swap}<Button
+          </Button>{#if duet && item.singers.length === 2}<Button
+              onclick={() => {
+                if (counting && stage.adjust) hold();
+                swapParts();
+              }}
+            >
+              <ArrowLeftRight size={20} />{t('stage.ready.swap_parts')}
+            </Button>{/if}{#if fixable}<Button
+              onclick={() => {
+                if (counting && stage.adjust) hold();
+                parting = true;
+              }}
+            >
+              <ListChecks size={20} />{t('stage.ready.parts')}
+            </Button>{/if}{#if stage.swap}<Button
               onclick={() => {
                 if (counting && stage.adjust) hold();
                 stage.swap?.();
@@ -349,6 +407,10 @@
 {/if}
 
 <style>
+  .starts {
+    max-width: 100%;
+    font-weight: 700;
+  }
   /*
    * The cover and title arrive first, then the singer cards and controls come in from the right in
    * turn.

@@ -39,6 +39,9 @@ export default {
     only_here: 'This computer has no local network address, so phones can’t connect.',
   },
   ready: {
+    starts: 'Starts with “{line}”',
+    parts: 'Who sings what',
+    swap_parts: 'Swap parts',
     start: 'Start',
     wait: 'Stop countdown',
     starting: 'Starting in {n} sec',

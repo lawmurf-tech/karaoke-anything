@@ -34,6 +34,9 @@ export default {
     only_here: '主机当前没有局域网地址，手机无法连接。',
   },
   ready: {
+    starts: '第一句：“{line}”',
+    parts: '谁唱哪句',
+    swap_parts: '对调声部',
     start: '开始',
     wait: '取消倒数',
     starting: '{n} 秒后开始',

@@ -31,6 +31,9 @@ export default {
     only_here: '主機目前沒有區域網路位址，手機無法連線。',
   },
   ready: {
+    starts: '第一句：「{line}」',
+    parts: '誰唱哪句',
+    swap_parts: '對調聲部',
     start: '開始',
     wait: '取消倒數',
     starting: '{n} 秒後開始',

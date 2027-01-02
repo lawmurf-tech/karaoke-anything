@@ -190,7 +190,7 @@ function draw() {
       if (duet) {
         const part = l.part || 'a';
         row.dataset.part = part;
-        row.dataset.who = part === 'all' ? 'Everyone' : `Singer ${'abcdefgh'.indexOf(part) + 1}`;
+        row.dataset.who = part === 'all' ? (lines.some((x) => 'cdefgh'.includes(x.part || 'a')) ? 'Everyone' : 'Together') : `Singer ${'abcdefgh'.indexOf(part) + 1}`;
       }
       l.words.forEach((w, i) => {
         const word = el(w.ruby ? 'ruby' : 'span', 'word', w.text);

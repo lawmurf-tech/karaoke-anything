@@ -44,6 +44,7 @@ struct Span {
     end: u32,
     background: bool,
     all: bool,
+    part: Part,
 }
 
 impl Outline {
@@ -57,6 +58,7 @@ impl Outline {
                     end: l.end_ms,
                     background: l.background,
                     all: l.part == Part::All,
+                    part: l.part,
                 })
                 .collect(),
             sections: sections.iter().map(|s| s.start_ms).collect(),
@@ -165,11 +167,13 @@ impl Outline {
         count >= VERSE || l.start.saturating_sub(p.end) >= BREAK_MS
     }
     /// Custom assignment: people who are unrecognized or no longer present are replaced line by
-    /// line in turn. Everything is reassigned when the length differs.
+    /// line in turn. Everything is reassigned when the length differs, in a duet to the parts it
+    /// has if there is somebody for each.
     pub fn mend(&self, plan: &str, parts: &[Part]) -> String {
         let auto = self.plan(RelayOrder::Line, parts, |_| 0);
         if plan.chars().count() != self.lines.len() {
-            return auto;
+            let own = self.duet && self.lines.iter().all(|l| l.all || parts.contains(&l.part));
+            return if own { self.lines.iter().map(|l| l.part.letter()).collect() } else { auto };
         }
         plan.chars()
             .zip(auto.chars())
@@ -391,6 +395,13 @@ mod tests {
         assert_eq!(o.mend("cc*ab", &AB), "ab*ab");
         assert_eq!(o.mend("ab", &AB), "ababa");
         assert_eq!(o.mend("ab??a", &AB), "ababa");
+        // A duet starts with the parts it has, if there is somebody for each.
+        let mut l = lines(4);
+        (l[1].part, l[2].part) = (Part::B, Part::B);
+        l[3].part = Part::All;
+        let o = Outline::new(&l, &[]);
+        assert_eq!(o.mend("", &AB), "abb*");
+        assert_eq!(o.mend("", &[Part::A, Part::C]), "aca*");
     }
     #[test]
     fn the_chart_follows_the_plan() {

@@ -450,8 +450,9 @@ export class Painter {
     };
     const { prep, singers, ui } = s,
       one = singers.length < 2,
-      colors = singerColors(ui.theme.colors, singers.length);
-    this.solo = one || prep.parts.length < 2;
+      solo = one || prep.parts.length < 2,
+      colors = singerColors(ui.theme.colors, singers.length, !solo);
+    this.solo = solo;
     this.colors = this.solo && !one ? { ...colors, a: colors.all } : colors;
     this.marks = singers.map((x) => marksOf(x.perf.score, prep));
     // In a relay the microphone may also pick up others' voices, so draw only during one's own turn

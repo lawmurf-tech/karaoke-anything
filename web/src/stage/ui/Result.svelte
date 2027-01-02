@@ -123,6 +123,14 @@
       ? all.reduce((n, x) => n + x.score!.total, 0) / all.length
       : null,
   );
+  /** How well everybody did on average in the lines of a duet that they sing together. */
+  const together = $derived.by(() => {
+    const lines = stage.prep?.chart.lines ?? [];
+    if (joined || all.length < 2 || (stage.prep?.parts.length ?? 0) < 2) return null;
+    const ids = new Set(lines.filter((l) => l.part === 'all' && !l.background).map((l) => l.id)),
+      got = all.flatMap((x) => x.score!.lines.filter((l) => ids.has(l.line_id)));
+    return got.length ? got.reduce((n, l) => n + l.score, 0) / got.length : null;
+  });
   const text = (l: LineScore) =>
       stage.prep?.chart.lines
         .find((y) => y.id === l.line_id)
@@ -202,6 +210,8 @@
               </button>{/each}
           </div>{/if}{#if team !== null}<p class="team">
             {t('take.average')} <b class="num">{team.toFixed(2)}</b>
+          </p>{/if}{#if together !== null}<p class="team">
+            {t('queue.cast.together')} <b class="num">{together.toFixed(1)}</b>
           </p>{/if}
       </header>
       <div class="big">

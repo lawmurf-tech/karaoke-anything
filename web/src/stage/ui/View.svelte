@@ -140,12 +140,12 @@
     calling = $derived(
       isOnline(room.room) && !stage.together && (rtc.use.call || rtc.peers.length > 0),
     ),
-    colors = $derived(singerColors(ui.theme.colors, stage.singers.length)),
     /**
      * When a song has no parts, lyrics and notes belong to everyone, so no particular singer's
      * color is used
      */
     joint = $derived(solo || (stage.prep?.parts.length ?? 0) < 2),
+    colors = $derived(singerColors(ui.theme.colors, stage.singers.length, !joint)),
     lyricColors = $derived(joint && !solo ? { ...colors, a: colors.all } : colors);
   /**
    * Singing together in an online room: waiting room, watching and results use their own screens.
@@ -423,6 +423,7 @@
     lyrics?.set(stage.prep, {
       prefs: { ...$state.snapshot(ui.lyrics), layout: lyricLayout },
       colors: lyricColors,
+      duet: !joint,
       solo: joint,
       portrait,
       lang: song?.lang ?? 'unknown',
@@ -880,6 +881,7 @@
   class={['stage', { portrait, light: level > 0 }]}
   style:--scale={scale}
   style:--a={colors.a}
+  style:--all={colors.all}
   onpointermove={hover}
   onpointerleave={() => {
     const ms = pointer.leave();
