@@ -506,7 +506,11 @@ pub async fn me(State(app): State<AppState>, auth: Auth) -> ApiResult<Json<Me>> 
     let id = auth.login()?.id.clone();
     app.save_voices().await;
     let ui = app.settings().ui.clone();
-    let me = app.db.read(move |c| profiles::me(c, &id, &ui)).await?;
+    let mut me = app.db.read(move |c| profiles::me(c, &id, &ui)).await?;
+    // The token of an owner only has the rights of a member.
+    if let Some(r) = auth.role() {
+        me.profile.role = r;
+    }
     Ok(Json(shown(&app, me)))
 }
 /// `{profile?:{name,bio,title,card}, singer?, ui?, pin?, failed_logins_seen?}`, the first three

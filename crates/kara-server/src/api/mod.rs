@@ -16,6 +16,7 @@ pub mod skins;
 pub mod songs;
 pub mod system;
 pub mod takes;
+pub mod tvs;
 pub mod upkeep;
 pub mod uploads;
 
@@ -94,6 +95,10 @@ pub fn router() -> Router<AppState> {
         .route("/audio/calibrate", post(system::calibrate))
         .route("/tls", get(system::tls))
         .route("/tls/ca.crt", get(system::ca))
+        .route("/tvs", get(tvs::list))
+        .route("/tvs/{id}", post(tvs::start).delete(tvs::stop))
+        .route("/tvs/pages", post(tvs::wait))
+        .route("/tvs/pages/{id}", post(tvs::claim))
         .route("/qr.svg", get(system::qr))
         .route("/openapi.json", get(openapi::json))
         .route("/docs", get(openapi::docs))

@@ -57,7 +57,7 @@ export type FolderCheck = {
   free_bytes: number | null;
   fits: boolean;
 };
-export type TokenScope = 'read' | 'control';
+export type TokenScope = 'read' | 'control' | 'tv';
 export type ApiToken = {
   id: string;
   name: string;

@@ -4,6 +4,16 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+## [0.3.7-spotify.9] - 2027-01-02
+
+### Added
+- "Cast to TV" works in every browser, including Firefox and Safari, and on phones. The server finds devices with Google Cast and starts the stage there.
+- Any other TV, game console or tablet can become the stage without typing a PIN: open `/tv` on it and choose its code with the cast button. It gets the rights of a member, never those of the owner.
+
+### Fixed
+- A device whose sign-in had ended could show "Can't connect" instead of the page.
+- `GET /me` with the API token of an owner said that the token has the role of an owner.
+
 ## [0.3.7-spotify.8] - 2027-01-02
 
 ### Added

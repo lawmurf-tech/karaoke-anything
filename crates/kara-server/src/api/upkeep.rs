@@ -213,6 +213,9 @@ pub async fn create_token(
         return Err(AppError::disabled("public_api"));
     }
     let name = clean_text(&b.name, 60);
+    if b.scope == Scope::Tv {
+        return Err(AppError::invalid("scope must be read or control"));
+    }
     if name.is_empty() || b.expires_days == Some(0) {
         return Err(AppError::invalid("name and expiry must not be empty"));
     }
@@ -236,7 +239,7 @@ pub async fn create_token(
         ),
     );
     app.db.write(move |c| {
-        if c.query_row("SELECT COUNT(*) FROM api_tokens WHERE profile_id=?1", [&me], |r| r.get::<_, i64>(0))? >= MAX_TOKENS { return Err(AppError::conflict("too many tokens")); }
+        if c.query_row("SELECT COUNT(*) FROM api_tokens WHERE profile_id=?1 AND scope<>'tv'", [&me], |r| r.get::<_, i64>(0))? >= MAX_TOKENS { return Err(AppError::conflict("too many tokens")); }
         Ok(c.execute("INSERT INTO api_tokens(id,profile_id,name,scope,token_hash,created_at,expires_at) VALUES(?1,?2,?3,?4,?5,?6,?7)", params![r.0, me, r.1, r.2, hash, r.3, r.4])?)
     }).await?;
     Ok((StatusCode::CREATED, Json(Issued { info, token })))

@@ -45,7 +45,12 @@ class Session {
     this.watch();
     const n = ++this.asked;
     try {
-      this.info = await api.info();
+      this.info = await api.info().catch((e: unknown) => {
+        // The sign-in of this device has ended. Without it, the page still works.
+        if (!(e instanceof ApiFail && e.status === 401)) throw e;
+        setToken(null);
+        return api.info();
+      });
       this.got = n;
     } catch {
       this.failed = true;

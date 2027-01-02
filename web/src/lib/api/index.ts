@@ -54,6 +54,7 @@ import type { FolderCheck, ModelFolder } from './upkeep';
 
 export * from './client';
 export * from './compute';
+export * from './tvs';
 export * from './upkeep';
 export * from './backup';
 export * from './fix';
