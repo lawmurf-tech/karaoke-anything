@@ -27,6 +27,9 @@
     list = $derived(own ? [own] : joined ? stage.singers.slice(0, 1) : stage.singers),
     taped = (s: Stage['singers'][number]) =>
       s.source !== 'none' && !!s.profile && stage.taping.has(s.profile.id),
+    /** In a duet every name has its color, and the lines for both are named as well. */
+    parts = $derived(stage.singers.length > 1 && !own ? (stage.prep?.parts ?? []) : []),
+    duet = $derived(parts.length > 1),
     on = (p: Part) => list.length < 2 || now === null || now === 'all' || p === 'all' || p === now;
 </script>
 
@@ -38,13 +41,16 @@
     >
       {#if !(place && own && score)}<span class="name">
           {#if joined ? stage.singers.some(taped) : taped(s)}<RecordDot />{/if}<span class="cut">
-            {joined
-              ? stage.singers.map((x) => stage.name(x)).join(t('stage.ready.and'))
-              : own
+            {#if joined}{#each stage.singers as x, i (x.part)}{i ? t('stage.ready.and') : ''}<span
+                  class={{ dim: duet && now !== null && now !== 'all' && now !== x.part }}
+                  style:color={duet ? `var(--${x.part})` : null}
+                >
+                  {stage.name(x)}
+                </span>{/each}{:else}{own
                 ? t('together.you')
                 : stage.name(
                     s,
-                  )}{#if s.source === 'none' && !score && stage.scored && stage.role !== 'mirror' && stage.role !== 'native' && room.room?.phase === 'singing'}<MicOff
+                  )}{/if}{#if s.source === 'none' && !score && stage.scored && stage.role !== 'mirror' && stage.role !== 'native' && room.room?.phase === 'singing'}<MicOff
                 size="1em"
                 aria-label={t('stage.ready.mic_none')}
               />{/if}
@@ -69,6 +75,9 @@
           </small>{/if}{/if}
     </li>
   {/each}
+  {#if duet && parts.includes('all')}<li class={{ off: now !== 'all' }} style:color="var(--all)">
+      <span class="name">{t('queue.cast.together')}</span>
+    </li>{/if}
 </ul>
 
 <style>
@@ -92,7 +101,8 @@
     max-width: calc((100cqw - (var(--n) - 1) * 14px) / var(--n));
     transition: opacity 0.25s;
   }
-  .off {
+  .off,
+  .dim {
     opacity: 0.5;
   }
   small {

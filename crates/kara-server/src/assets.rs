@@ -21,7 +21,8 @@ const MISSING: &str = r#"<!doctype html><html lang="en"><meta charset="utf-8"><m
 
 /// Allows only the app's own code; inline scripts in index.html are allowed by hash. `desktop`: the
 /// desktop app's windows additionally need to connect to Tauri's IPC.
-fn csp(html: &str, desktop: bool) -> String {
+/// `cast`: a cast device needs Google's script to keep the page open.
+fn csp(html: &str, desktop: bool, cast: bool) -> String {
     let mut hashes = String::new();
     let mut rest = html;
     while let Some(i) = rest.find("<script") {
@@ -36,9 +37,10 @@ fn csp(html: &str, desktop: bool) -> String {
         }
         rest = &rest[end + 9..];
     }
+    let google = if cast { " https://www.gstatic.com" } else { "" };
     let ipc = if desktop { " ipc: http://ipc.localhost" } else { "" };
     format!(
-        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:{hashes}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' ws: wss: blob: data:{ipc}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
+        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:{hashes}{google}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' ws: wss: blob: data:{ipc}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
     )
 }
 
@@ -94,7 +96,13 @@ pub async fn serve(State(app): State<AppState>, req: Request) -> Response {
     let html = String::from_utf8_lossy(&index.data).into_owned();
     let mut r = Html(html.clone()).into_response();
     r.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
-    if let Ok(v) = HeaderValue::from_str(&csp(&html, app.cfg.embedded)) {
+    let cast = name == "tv"
+        && req
+            .headers()
+            .get(header::USER_AGENT)
+            .and_then(|v| v.to_str().ok())
+            .is_some_and(|a| a.contains("CrKey"));
+    if let Ok(v) = HeaderValue::from_str(&csp(&html, app.cfg.embedded, cast)) {
         r.headers_mut().insert(header::CONTENT_SECURITY_POLICY, v);
     }
     r
@@ -135,12 +143,14 @@ mod tests {
         let p = super::csp(
             "<script>a()</script><script type=\"module\" src=\"/x.js\"></script>",
             false,
+            false,
         );
         assert_eq!(p.matches("sha256-").count(), 1);
+        assert!(!p.contains("gstatic") && super::csp("", false, true).contains("gstatic"));
     }
     #[test]
     fn only_the_desktop_app_may_use_ipc() {
-        assert!(!super::csp("", false).contains("ipc"));
-        assert!(super::csp("", true).contains("data: ipc: http://ipc.localhost;"));
+        assert!(!super::csp("", false, false).contains("ipc"));
+        assert!(super::csp("", true, false).contains("data: ipc: http://ipc.localhost;"));
     }
 }

@@ -22,16 +22,20 @@ const EXTRA = [
  * whether notes were sung, so use this color instead.
  */
 const FIRST = '#ffae7d';
-const pale = (c: string) =>
-  /^#[0-9a-f]{6}$/i.test(c) && [1, 3, 5].every((i) => parseInt(c.slice(i, i + 2), 16) >= 225);
+/** Lines for both singers of a duet: in white they would look like lines nobody has sung yet. */
+const SHARED = '#c5f26b';
+const pale = (c: string, from = 225) =>
+  /^#[0-9a-f]{6}$/i.test(c) && [1, 3, 5].every((i) => parseInt(c.slice(i, i + 2), 16) >= from);
 /**
  * The colors of the parts on the stage. One singer follows the theme; with several, every singer is
- * guaranteed a color.
+ * guaranteed a color. `duet`: some lines belong to one of them and others to everybody, so those
+ * need a color as well.
  */
-export function singerColors(theme: string[], singers: number): Record<Part, string> {
+export function singerColors(theme: string[], singers: number, duet = false): Record<Part, string> {
   const own = THEMED.map((k, i) => {
       const c = theme[i] ?? '#ffffff';
-      return [k, k === 'a' && singers > 1 && pale(c) ? FIRST : c] as const;
+      if (singers > 1 && k === 'a' && pale(c)) return [k, FIRST] as const;
+      return [k, singers > 1 && duet && k === 'all' && pale(c, 190) ? SHARED : c] as const;
     }),
     used = own.map(([, c]) => c).filter(isHex),
     left = [...EXTRA];

@@ -30,6 +30,7 @@ const ROUTES: [string, Loader, Chrome][] = [
   ['/login', () => import('@/pages/login/Page.svelte') as never, 'bare'],
   ['/setup', () => import('@/pages/setup/Page.svelte') as never, 'bare'],
   ['/stage', () => import('@/pages/stage/Page.svelte') as never, 'bare'],
+  ['/tv', () => import('@/pages/tv/Page.svelte') as never, 'bare'],
 ];
 const compiled = ROUTES.map(([path, load, chrome]) => ({
   path,

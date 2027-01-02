@@ -19,7 +19,7 @@
       item.singers.find((s) => s.profile && s.profile.id === session.me?.profile.id)?.part ?? null,
     ),
     x = $derived(nowAndNext(turns, ms)),
-    colors = $derived(singerColors(skin.look.theme.colors, item.singers.length));
+    colors = $derived(singerColors(skin.look.theme.colors, item.singers.length, true));
   const name = (p: string) =>
     p === 'all'
       ? t('queue.cast.together')

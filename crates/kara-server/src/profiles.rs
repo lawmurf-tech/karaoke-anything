@@ -157,8 +157,7 @@ pub async fn by_hash(
     let (h, now, api) = (hash.to_string(), now_ms(), app.settings().features.public_api);
     app.db.read(move |c| {
         if let Some(id) = c.query_row("SELECT profile_id FROM sessions WHERE token_hash=?1 AND expires_at>?2", params![h, now], |r| r.get::<_, Id>(0)).optional()? { return Ok(get(c, &id)?.map(|p| (p, None))); }
-        if !api { return Ok(None); }
-        let r = c.query_row("SELECT profile_id,scope FROM api_tokens WHERE token_hash=?1 AND (expires_at IS NULL OR expires_at>?2)", params![h, now], |r| Ok((r.get::<_, Id>(0)?, r.get::<_, String>(1)?))).optional()?;
+        let r = c.query_row("SELECT profile_id,scope FROM api_tokens WHERE token_hash=?1 AND (expires_at IS NULL OR expires_at>?2) AND (?3 OR scope='tv')", params![h, now, api], |r| Ok((r.get::<_, Id>(0)?, r.get::<_, String>(1)?))).optional()?;
         let Some((id, scope)) = r else { return Ok(None) };
         Ok(get(c, &id)?.map(|mut p| { if p.role == Role::Owner { p.role = Role::Member; } (p, Some(crate::db::enum_parse(&scope).unwrap_or(Scope::Read))) }))
     }).await
@@ -358,6 +357,8 @@ pub enum Scope {
     Read,
     /** What a member can do */
     Control,
+    /** The same for a screen that shows the stage. Works without the public API */
+    Tv,
 }
 /// The person behind a token. A value in `scope` means it is an API token, not a sign-in.
 pub struct Found {
@@ -372,15 +373,16 @@ pub async fn authenticate(app: &crate::state::App, token: &str) -> ApiResult<Opt
     if !token.starts_with(API_PREFIX) {
         return Ok(None);
     }
-    if !app.settings().features.public_api {
-        return Err(AppError::disabled("public_api"));
-    }
     let hash = sha256_hex(token.as_bytes());
     let (h, now) = (hash.clone(), now_ms());
     let hit = app.db.read(move |c| {
         let r: Option<(Id, String, Option<f64>)> = c.prepare_cached("SELECT profile_id,scope,last_used_at FROM api_tokens WHERE token_hash=?1 AND (expires_at IS NULL OR expires_at>?2)")?.query_row(params![h, now], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).optional()?;
         Ok(match r { Some((id, s, used)) => get(c, &id)?.map(|p| (p, crate::db::enum_parse(&s).unwrap_or(Scope::Read), used)), None => None })
     }).await?;
+    // A token that no longer exists is no token: a TV that was signed out must still load the page.
+    if !app.settings().features.public_api && matches!(&hit, Some((_, s, _)) if *s != Scope::Tv) {
+        return Err(AppError::disabled("public_api"));
+    }
     let Some((mut profile, scope, used)) = hit else { return Ok(None) };
     if used.is_none_or(|u| now - u > 60_000.0) {
         let h = hash.clone();

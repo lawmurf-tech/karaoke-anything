@@ -8,7 +8,7 @@
   import Avatar from '@/lib/ui/Avatar.svelte';
   import Button from '@/lib/ui/Button.svelte';
   import Sheet from '@/lib/ui/Sheet.svelte';
-  import { alternate, assign } from './queue';
+  import { assign, ownPlan } from './queue';
 
   let {
     open = $bindable(false),
@@ -16,6 +16,7 @@
     title,
     singers,
     plan,
+    fresh = false,
     onchange,
   }: {
     open?: boolean;
@@ -23,6 +24,8 @@
     title: string;
     singers: SingerSlot[];
     plan: string;
+    /** The song may have been corrected since it was last read */
+    fresh?: boolean;
     onchange: (plan: string) => void;
   } = $props();
   let chart = $state.raw<Chart | null>(null),
@@ -34,7 +37,7 @@
     sel = new Set();
     last = -1;
     const want = id;
-    if (chart?.song_id === want) return;
+    if (!fresh && chart?.song_id === want) return;
     chart = null;
     failed = false;
     api.chart(want).then(
@@ -46,14 +49,14 @@
       },
     );
   });
-  const colors = $derived(singerColors(skin.look.theme.colors, singers.length)),
+  const colors = $derived(singerColors(skin.look.theme.colors, singers.length, true)),
     parts = $derived(singers.map((s) => s.part));
   /**
-   * Before the server returns an assignment, or when it does not match the lyrics, show lines
-   * taking turns, the same as the server fills in.
+   * Before the server returns an assignment, or when it does not match the lyrics, show the parts
+   * of the song or lines taking turns, the same as the server fills in.
    */
   const now = $derived(
-      chart ? (plan.length === chart.lines.length ? plan : alternate(chart.lines, parts)) : '',
+      chart ? (plan.length === chart.lines.length ? plan : ownPlan(chart.lines, parts)) : '',
     ),
     rows = $derived(
       (chart?.lines ?? []).flatMap((l, i) =>
@@ -70,7 +73,9 @@
             ],
       ),
     );
-  const whoOf = (c: string) => singers.find((s) => s.part === c);
+  const whoOf = (c: string) => singers.find((s) => s.part === c),
+    nameOf = (s?: SingerSlot) =>
+      s ? (s.profile?.name ?? t('stage.singer_n', { n: 1 + parts.indexOf(s.part) })) : '';
   function pick(e: MouseEvent, i: number) {
     const s = new Set(sel);
     if (e.shiftKey && last >= 0)
@@ -105,7 +110,7 @@
               style:background={c === '*' ? colors.all : colors[s?.part ?? 'all']}
               aria-hidden="true"
             ></i><span>{r.text}</span><small class="cut">
-              {c === '*' ? t('queue.cast.together') : (s?.profile?.name ?? '')}
+              {c === '*' ? t('queue.cast.together') : nameOf(s)}
             </small>
           </button>
         </li>{/each}
@@ -124,8 +129,8 @@
             disabled={!sel.size}
             onclick={() => give(s.part)}
           >
-            <Avatar profile={s.profile} size={28} /><span class="cut">
-              {s.profile?.name ?? s.part.toUpperCase()}
+            {#if s.profile}<Avatar profile={s.profile} size={28} />{/if}<span class="cut">
+              {nameOf(s)}
             </span><i style:background={colors[s.part]} aria-hidden="true"></i>
           </button>{/each}<button type="button" disabled={!sel.size} onclick={() => give('*')}>
           <UsersRound size={20} /><span>{t('queue.cast.together')}</span>

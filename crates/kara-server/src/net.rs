@@ -82,6 +82,14 @@ impl Net {
     pub fn addresses(&self) -> Vec<IpAddr> {
         self.info().addresses.clone()
     }
+    /// Whether to look for devices on the network.
+    pub fn finds(&self) -> bool {
+        self.mdns_enabled
+    }
+    /// The addresses other devices can use, none while only this computer may connect.
+    pub fn lan_addresses(&self, n: &NetworkSettings) -> Vec<IpAddr> {
+        if self.lan(n) { self.addresses() } else { vec![] }
+    }
     pub fn is_own(&self, ip: IpAddr) -> bool {
         self.info().addresses.contains(&ip)
     }

@@ -28,7 +28,8 @@ public sealed record Song(
     Asset? Cover,
     Asset? Video,
     [property: JsonPropertyName("hide_lyrics")] bool HideLyrics,
-    bool Away)
+    bool Away,
+    int Parts = 1)
 {
     /// <summary>Gets the music without vocals. A song with only the original has no such track.</summary>
     public Asset? Music => Stems.GetValueOrDefault("instrumental") ?? Stems.GetValueOrDefault("original");

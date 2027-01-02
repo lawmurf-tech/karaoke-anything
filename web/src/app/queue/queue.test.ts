@@ -3,6 +3,7 @@ import type {
   HistoryItem,
   Member,
   MicConfig,
+  Part,
   PartySettings,
   Profile,
   QueueItem,
@@ -13,6 +14,7 @@ import {
   againKey,
   countAdded,
   leftMs,
+  ownPlan,
   playMs,
   queueCan,
   putSinger,
@@ -258,4 +260,14 @@ it('counts songs added by a batch, including one that already started', () => {
   expect(
     countAdded(new Set(['a']), mk({ current: item('b'), queue: [item('a'), item('c')] })),
   ).toBe(2);
+});
+
+describe('choosing who sings each line', () => {
+  const line = (part: Part) => ({ part, background: false });
+  it('starts with the parts of a duet', () =>
+    expect(ownPlan([line('a'), line('b'), line('all')], ['b', 'a'])).toBe('ab*'));
+  it('takes turns in a song for one, or with somebody missing', () => {
+    expect(ownPlan([line('a'), line('a'), line('a')], ['a', 'b'])).toBe('aba');
+    expect(ownPlan([line('a'), line('b'), line('all')], ['a', 'c'])).toBe('aca');
+  });
 });

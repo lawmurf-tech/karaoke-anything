@@ -19,7 +19,9 @@ internal static class Subtitles
     /// <returns>The file.</returns>
     public static string Write(string title, string artist, IReadOnlyList<Line> lines)
     {
-        var duet = lines.Select(l => l.Part).Where(p => p is not null).Distinct().Count() > 1;
+        var parts = lines.Where(l => !l.Background).Select(l => l.Part).Where(p => p is not null).Distinct().ToList();
+        var duet = parts.Count > 1;
+        var all = parts.Count(p => p != "all") > 2 ? "Everyone" : "Together";
         var ass = new StringBuilder("""
             [Script Info]
             ScriptType: v4.00+
@@ -46,6 +48,7 @@ internal static class Subtitles
 
         var pages = Pages(lines.SelectMany(Rows).OrderBy(r => r.Start).ToList());
         var free = 0L;
+        string? singing = null;
         for (var p = 0; p < pages.Count; p++)
         {
             var page = pages[p];
@@ -60,7 +63,7 @@ internal static class Subtitles
                 Event(1, 0, from, $@"{{\pos(960,600)\fs60\fad(300,300)}}{Safe(artist)}");
                 if (duet)
                 {
-                    Event(1, 0, from, $@"{{\pos(960,740)\fs48\fad(300,300)\1c{Color("a", true)}}}Singer 1    {{\1c{Color("b", true)}}}Singer 2    {{\1c{Color("all", true)}}}Everyone");
+                    Event(1, 0, from, $@"{{\pos(960,740)\fs48\fad(300,300)\1c{Color("a", true)}}}Singer 1    {{\1c{Color("b", true)}}}Singer 2{(parts.Contains("all") ? $@"    {{\1c{Color("all", true)}}}{all}" : string.Empty)}");
                 }
             }
 
@@ -83,6 +86,12 @@ internal static class Subtitles
                 // The glow is a layer of its own, because a blurred border would also blur the letters.
                 Event(0, row.Start, row.End + 200, $@"{{{at}\fad(150,200)\1a&HFF&\3c{color}\bord9\blur14}}{plain}");
                 Event(1, from, to, $@"{{{at}\fad(250,200)\1c{color}\2c{Waiting(row.Part, duet)}}}{Wipe(row, from)}");
+                // Colours alone do not say what they mean. Named whenever it changes, and on every page.
+                if (duet && !row.Background && row.Part is not null && (row.Part != singing || i == 0))
+                {
+                    Event(1, from, to, $@"{{\pos(960,{Y(i) - (size / 2) - 18})\fs32\bord3\fad(250,200)\1c{color}}}{Singer(row.Part, all)}");
+                    singing = row.Part;
+                }
             }
 
             free = to;
@@ -90,6 +99,8 @@ internal static class Subtitles
 
         return ass.ToString();
     }
+
+    private static string Singer(string part, string all) => part == "all" ? all : $"Singer {char.ToUpperInvariant(part[0]) - 'A' + 1}";
 
     private static string Wipe(Row row, long from)
     {

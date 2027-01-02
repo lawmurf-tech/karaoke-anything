@@ -50,14 +50,19 @@
     var page = document.getElementById('karaokeConfigPage');
     var $ = function (s) { return page.querySelector(s); };
     var say = function (t) { $('#karaokeResult').textContent = t; };
+    // The saved settings arrive a moment after the page. They must not replace what was typed by then.
+    var typed = {};
+    var load = function (s, key, value) { if (!typed[s]) $(s)[key] = value; };
+    $('#karaokeForm').addEventListener('input', function (e) { typed['#' + e.target.id] = true; });
+    page.addEventListener('pagehide', function () { typed = {}; });
     page.addEventListener('pageshow', function () {
       $('#karaokeOpen').href = ApiClient.getUrl('Karaoke');
       ApiClient.getPluginConfiguration(id).then(function (c) {
-        $('#karaokeUrl').value = c.ServerUrl || '';
-        $('#karaokeToken').value = c.Token || '';
-        $('#karaokeVideos').checked = c.MakeVideos;
-        $('#karaokeBackground').value = c.VideoBackground || 'video';
-        $('#karaokeFolder').value = c.VideoFolder || '';
+        load('#karaokeUrl', 'value', c.ServerUrl || '');
+        load('#karaokeToken', 'value', c.Token || '');
+        load('#karaokeVideos', 'checked', c.MakeVideos);
+        load('#karaokeBackground', 'value', c.VideoBackground || 'video');
+        load('#karaokeFolder', 'value', c.VideoFolder || '');
       });
     });
     $('#karaokeForm').addEventListener('submit', function (e) {
@@ -71,6 +76,7 @@
         c.VideoFolder = $('#karaokeFolder').value.trim();
         return ApiClient.updatePluginConfiguration(id, c);
       }).then(function () {
+        typed = {};
         return ApiClient.getJSON(ApiClient.getUrl('Karaoke/Songs'));
       }).then(function (songs) {
         say('Connected. ' + songs.length + (songs.length === 1 ? ' song is' : ' songs are') + ' ready to sing.');

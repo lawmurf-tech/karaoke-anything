@@ -28,3 +28,30 @@ export function applyPlan(c: Chart, plan: string | null | undefined): Chart {
     }),
   };
 }
+
+/**
+ * Corrects who sings which line of the song itself. Lines that stay as they are keep their notes,
+ * also where each singer has a melody of their own.
+ */
+export function reassign(c: Chart, plan: string): Chart {
+  const who = [...plan].map(partOf);
+  if (who.length !== c.lines.length || who.includes(null)) return c;
+  const moved = new Map(c.lines.flatMap((l, i) => (l.part === who[i] ? [] : [[i, who[i]!]])));
+  if (!moved.size) return c;
+  // Of two melodies in a line, only that of its singer is left.
+  const own = new Set(
+    c.notes.flatMap((n) =>
+      typeof n.line === 'number' && moved.get(n.line) === n.part ? [n.line] : [],
+    ),
+  );
+  return {
+    ...c,
+    lines: c.lines.map((l, i) => ({ ...l, part: who[i]! })),
+    notes: c.notes.flatMap((n) => {
+      const p = typeof n.line === 'number' ? moved.get(n.line) : undefined;
+      if (!p) return [n];
+      if (own.has(n.line!) && n.part !== p) return [];
+      return [{ ...n, part: p }];
+    }),
+  };
+}

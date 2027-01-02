@@ -33,6 +33,7 @@ pub mod skins;
 pub mod state;
 pub mod tls;
 pub mod tunnel;
+pub mod tvs;
 pub mod util;
 pub mod ws;
 

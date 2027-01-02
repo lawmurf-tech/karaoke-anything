@@ -8,6 +8,8 @@ type Block = { line: PLine; art: LineArt; under: LineArt[]; w: number; h: number
 export type LyricsOptions = {
   prefs: LyricPrefs;
   colors: Record<Part, string>;
+  /** Lines belong to different singers */
+  duet?: boolean;
   /** With only one singer all lines share one color */
   solo: boolean;
   lang: Lang;
@@ -95,7 +97,8 @@ export class LyricsView {
         idle: o.prefs.idle_opacity,
         outline: o.prefs.outline,
         color: (o.solo && d.sung) || o.colors[o.solo ? 'a' : l.part],
-        unsung: d.unsung,
+        // In a duet you have to see that a line is yours before it starts.
+        unsung: d.unsung ?? (o.duet ? `color-mix(in srgb, ${o.colors[l.part]} 62%, #fff)` : null),
         edge: d.outline,
         shadow: d.shadow,
         effect: o.prefs.effect,

@@ -86,7 +86,13 @@
     const more = next.length > singers.length;
     singers = next;
     if (next.length < 2) relay = null;
-    else if (more && next.length === 2 && (last.order || room.room?.mode === 'split'))
+    else if (
+      more &&
+      next.length === 2 &&
+      // A duet says itself who sings what.
+      ((shown?.song as { parts?: number } | undefined)?.parts ?? 1) < 2 &&
+      (last.order || room.room?.mode === 'split')
+    )
       relay = { order: last.order ?? 'line', plan: '' };
     else if (relay && relay.order !== 'custom') relay = { ...relay, plan: '' };
   }

@@ -57,22 +57,22 @@ The Microsoft Visual C++ runtime that the models need is included next to the pr
 
 The installer only contains the program. Everything else is downloaded from its author's site when it is needed, into the `tools`, `worker-env` and `models` folders:
 
-| Item | When | Size (approx.) |
-|---|---|---|
-| WebView2 | During installation, only if missing | A 2 MB installer, which downloads the rest |
-| FFmpeg, yt-dlp, Deno | The first time importing, searching or playing needs them | 150 MB in total |
-| Python environment (with uv) | Together with the models, on computers with an NVIDIA graphics card | 2.3 GB with an NVIDIA card, 0.5 GB without. Installing needs at least 9 GB of free space |
-| Models | After you choose a processing option in setup, or under Settings → "Models" | See below |
+| Item                         | When                                                                        | Size (approx.)                                                                           |
+| ---------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| WebView2                     | During installation, only if missing                                        | A 2 MB installer, which downloads the rest                                               |
+| FFmpeg, yt-dlp, Deno         | The first time importing, searching or playing needs them                   | 150 MB in total                                                                          |
+| Python environment (with uv) | Together with the models, on computers with an NVIDIA graphics card         | 2.3 GB with an NVIDIA card, 0.5 GB without. Installing needs at least 9 GB of free space |
+| Models                       | After you choose a processing option in setup, or under Settings → "Models" | See below                                                                                |
 
 The size of the models depends on the processing option and the song languages. Every option separates lead and backing vocals. The default languages are Mandarin, Japanese, Korean and English:
 
-| Option | Models (4 default languages) | With tools and Python environment (NVIDIA) | Notes |
-|---|---|---|---|
-| Fastest, Faster (processor only) | about 1.4 and 2.2 GB | about 0.2 GB more | No Python environment. Lyrics recognition is weaker, and separation takes about three times the length of the song |
-| Fastest | 9.0 GB | about 11.4 GB | 4 GB of video memory or more |
-| Faster | 11.7 GB | about 14.1 GB | 4 GB of video memory or more |
-| Balanced | 11.0 GB | about 13.5 GB | 4 GB of video memory or more |
-| Fine, Best | 16.9 GB | about 19.4 GB | 6 GB of video memory while nothing else needs it, 10 GB recommended; 16 GB of memory |
+| Option                           | Models (4 default languages) | With tools and Python environment (NVIDIA) | Notes                                                                                                              |
+| -------------------------------- | ---------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Fastest, Faster (processor only) | about 1.4 and 2.2 GB         | about 0.2 GB more                          | No Python environment. Lyrics recognition is weaker, and separation takes about three times the length of the song |
+| Fastest                          | 9.0 GB                       | about 11.4 GB                              | 4 GB of video memory or more                                                                                       |
+| Faster                           | 11.7 GB                      | about 14.1 GB                              | 4 GB of video memory or more                                                                                       |
+| Balanced                         | 11.0 GB                      | about 13.5 GB                              | 4 GB of video memory or more                                                                                       |
+| Fine, Best                       | 16.9 GB                      | about 19.4 GB                              | 6 GB of video memory while nothing else needs it, 10 GB recommended; 16 GB of memory                               |
 
 - The five options are the steps of the slider under Settings → "Models". Steps that this computer cannot do are dimmed. The slider below it limits how much video memory Karaoke Anything uses, for example to leave room for a game.
 - Graphics cards from NVIDIA have to be a GTX 16, an RTX 20 or newer. The GTX 10 series and older cards do not work with the current PyTorch; Karaoke Anything then uses the processor.
@@ -102,17 +102,17 @@ Karaoke Anything uses the first of these that applies:
 
 The server only looks at `--data`, `KARAOKE_DATA` and the default location. It does not read number 4.
 
-| Content | Location | Notes |
-|---|---|---|
-| `library/` | Can be moved in the settings | Songs, about 100–300 MB each (an estimate that depends on the video quality) |
-| `models/`, `worker-env/` | Can be moved in Settings → Models | Models and the Python environment, can be downloaded again |
-| `worker/`, `tools/` | | Tools, can be downloaded again |
-| `cache/` | | Temporary downloads, possibly several GB. You can delete it while the program is closed |
-| `karaoke.db`, `settings.json` | | Accounts, scores and settings. **Close the program before you back up these two files and `library`** |
-| `backgrounds/`, `avatars/`, `recordings/` | | Rotating backgrounds, users' pictures and recordings. A recording file holds only the voice; Karaoke Anything adds the music when it plays or exports it. Back them up if you need them |
-| `tls/` | | The self-signed certificate. If you delete it, phones have to install the certificate again |
-| `desktop.json` | | Window position and stage display |
-| `logs/` | | `desktop.log`, `crash-*.log` |
+| Content                                   | Location                          | Notes                                                                                                                                                                                   |
+| ----------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `library/`                                | Can be moved in the settings      | Songs, about 100–300 MB each (an estimate that depends on the video quality)                                                                                                            |
+| `models/`, `worker-env/`                  | Can be moved in Settings → Models | Models and the Python environment, can be downloaded again                                                                                                                              |
+| `worker/`, `tools/`                       |                                   | Tools, can be downloaded again                                                                                                                                                          |
+| `cache/`                                  |                                   | Temporary downloads, possibly several GB. You can delete it while the program is closed                                                                                                 |
+| `karaoke.db`, `settings.json`             |                                   | Accounts, scores and settings. **Close the program before you back up these two files and `library`**                                                                                   |
+| `backgrounds/`, `avatars/`, `recordings/` |                                   | Rotating backgrounds, users' pictures and recordings. A recording file holds only the voice; Karaoke Anything adds the music when it plays or exports it. Back them up if you need them |
+| `tls/`                                    |                                   | The self-signed certificate. If you delete it, phones have to install the certificate again                                                                                             |
+| `desktop.json`                            |                                   | Window position and stage display                                                                                                                                                       |
+| `logs/`                                   |                                   | `desktop.log`, `crash-*.log`                                                                                                                                                            |
 
 ### Keeping the models on another drive
 
@@ -151,12 +151,12 @@ The computer does not go to sleep while importing or singing. You can turn this 
 
 ### Command line
 
-| Argument | Description |
-|---|---|
-| `--data-dir <folder>` | Use another folder |
-| `--port <port>` | Override the port in the settings. 0 chooses one automatically |
-| `--autostart` | For starting at sign-in. The main window is minimised to the taskbar, or hidden when the tray icon is on |
-| `--quit` | Close the running program properly |
+| Argument              | Description                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--data-dir <folder>` | Use another folder                                                                                       |
+| `--port <port>`       | Override the port in the settings. 0 chooses one automatically                                           |
+| `--autostart`         | For starting at sign-in. The main window is minimised to the taskbar, or hidden when the tray icon is on |
+| `--quit`              | Close the running program properly                                                                       |
 
 ## Updating
 
@@ -169,12 +169,12 @@ The desktop app asks GitHub when it starts and once a day whether there is a new
 
 ## macOS and Linux desktop apps
 
-| System | File | Notes |
-|---|---|---|
-| macOS 12+, Apple silicon | `.dmg` | Not signed or notarized yet. The first launch is blocked. Allow it under System Settings → Privacy & Security → Open Anyway |
-| Debian, Ubuntu 22.04+ | `.deb` | `sudo apt install ./karaoke-*.deb` |
-| Arch Linux | Built from source | See below |
-| Other Linux | `.AppImage` | Run it after `chmod +x`. Needs WebKitGTK 4.1 |
+| System                   | File              | Notes                                                                                                                       |
+| ------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| macOS 12+, Apple silicon | `.dmg`            | Not signed or notarized yet. The first launch is blocked. Allow it under System Settings → Privacy & Security → Open Anyway |
+| Debian, Ubuntu 22.04+    | `.deb`            | `sudo apt install ./karaoke-*.deb`                                                                                          |
+| Arch Linux               | Built from source | See below                                                                                                                   |
+| Other Linux              | `.AppImage`       | Run it after `chmod +x`. Needs WebKitGTK 4.1                                                                                |
 
 **Arch Linux:** build a package from this repository and install it. pacman then manages the files, and also installs the GStreamer plugins that play song videos. To update, run `git pull` and the same commands again.
 
@@ -215,17 +215,17 @@ The first setup only works on the host itself, or on another device after enteri
 
 For every option, run `karaoke-server --help`.
 
-| Environment variable | Description |
-|---|---|
-| `KARAOKE_DATA`, `KARAOKE_MODELS` | Data folder and models folder |
-| `KARAOKE_PORT`, `KARAOKE_HTTPS_PORT` | Ports, 7800 and 7843 by default |
-| `KARAOKE_BIND` | Address to listen on, for example `0.0.0.0` |
-| `KARAOKE_SCENARIO` | Scenario for the first launch: `personal` (just me), `console` (living room), `party`, `friends` (friends far away) or `server` |
-| `KARAOKE_HEADLESS` | `true` prints the setup code in the console |
-| `KARAOKE_ALLOW_HOST` | More host names to allow, separated by commas |
-| `KARAOKE_TRUSTED_PROXY` | Reverse proxies on another computer or in a container, separated by commas, for example `192.168.1.5`. Enter only the address of the proxy, never a whole range |
-| `KARAOKE_SHARED_ADDRESS` | Addresses that many people share, separated by commas. Connections from them always count as external. Compose uses it to mark Docker's gateway. If a plain TCP tunnel runs on another computer or in a container, add its address too |
-| `KARAOKE_UNTRUSTED_LOOPBACK` | `true` means that connections from the local address do not count as the host itself. Required with plain TCP tunnels |
+| Environment variable                 | Description                                                                                                                                                                                                                            |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `KARAOKE_DATA`, `KARAOKE_MODELS`     | Data folder and models folder                                                                                                                                                                                                          |
+| `KARAOKE_PORT`, `KARAOKE_HTTPS_PORT` | Ports, 7800 and 7843 by default                                                                                                                                                                                                        |
+| `KARAOKE_BIND`                       | Address to listen on, for example `0.0.0.0`                                                                                                                                                                                            |
+| `KARAOKE_SCENARIO`                   | Scenario for the first launch: `personal` (just me), `console` (living room), `party`, `friends` (friends far away) or `server`                                                                                                        |
+| `KARAOKE_HEADLESS`                   | `true` prints the setup code in the console                                                                                                                                                                                            |
+| `KARAOKE_ALLOW_HOST`                 | More host names to allow, separated by commas                                                                                                                                                                                          |
+| `KARAOKE_TRUSTED_PROXY`              | Reverse proxies on another computer or in a container, separated by commas, for example `192.168.1.5`. Enter only the address of the proxy, never a whole range                                                                        |
+| `KARAOKE_SHARED_ADDRESS`             | Addresses that many people share, separated by commas. Connections from them always count as external. Compose uses it to mark Docker's gateway. If a plain TCP tunnel runs on another computer or in a container, add its address too |
+| `KARAOKE_UNTRUSTED_LOOPBACK`         | `true` means that connections from the local address do not count as the host itself. Required with plain TCP tunnels                                                                                                                  |
 
 ## Linux server or mini PC
 
@@ -277,11 +277,11 @@ Tested on an x86-64 computer with the processor only: first setup, making a song
 
 Karaoke Anything can search and import songs from a music server you already run. Connect it under Settings → "Import" → "Music servers" → "Add server".
 
-| Server | Address, for example | Sign-in |
-|---|---|---|
-| Jellyfin | `http://192.168.1.20:8096` | User name and password, or an API key |
-| Navidrome and other servers with the Subsonic API | `http://192.168.1.20:4533` | User name and password |
-| Plex | Found by itself with the code, otherwise `http://192.168.1.20:32400` | A code you enter at plex.tv/link, or a token |
+| Server                                            | Address, for example                                                 | Sign-in                                      |
+| ------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| Jellyfin                                          | `http://192.168.1.20:8096`                                           | User name and password, or an API key        |
+| Navidrome and other servers with the Subsonic API | `http://192.168.1.20:4533`                                           | User name and password                       |
+| Plex                                              | Found by itself with the code, otherwise `http://192.168.1.20:32400` | A code you enter at plex.tv/link, or a token |
 
 - The computer that runs Karaoke Anything must be able to reach the address. In Docker, `localhost` is the container itself, so use the address of the other machine or the name of its container.
 - Songs, albums and playlists of the server then appear when you search on the "Songs" and "Import" pages. For an album or playlist you choose the songs before anything is imported.
@@ -296,11 +296,11 @@ Karaoke Anything can search and import songs from a music server you already run
 
 Open an online room and choose "Invite friends". There are three ways. The app explains each one step by step with pictures, at `/help/hosting` or through "How it works" next to the button.
 
-| Way | Good for | How |
-|---|---|---|
-| Invite link | Singing together now and then | One press. Karaoke Anything starts a Cloudflare quick tunnel and shows an https address. If `cloudflared` is not installed, Karaoke Anything asks before downloading it. No account and no router settings |
-| Your own address | Singing together often | Point a tunnel or reverse proxy at Karaoke Anything, for example a named Cloudflare Tunnel with the service `http://localhost:7800`. Enter the address under Settings → "Network" → "Public address" and choose "Check". Invitations then use it |
-| Same Wi-Fi | Friends next to you | Turn on "Local network access" and let them scan the QR code |
+| Way              | Good for                      | How                                                                                                                                                                                                                                              |
+| ---------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Invite link      | Singing together now and then | One press. Karaoke Anything starts a Cloudflare quick tunnel and shows an https address. If `cloudflared` is not installed, Karaoke Anything asks before downloading it. No account and no router settings                                       |
+| Your own address | Singing together often        | Point a tunnel or reverse proxy at Karaoke Anything, for example a named Cloudflare Tunnel with the service `http://localhost:7800`. Enter the address under Settings → "Network" → "Public address" and choose "Check". Invitations then use it |
+| Same Wi-Fi       | Friends next to you           | Turn on "Local network access" and let them scan the QR code                                                                                                                                                                                     |
 
 - The invite link is new each time and ends when the last online room is closed, when you turn it off, or when Karaoke Anything quits. Cloudflare offers these links for testing, without any guarantee, and allows at most 200 requests at once. Use your own address for regular evenings.
 - Everything sent through either address passes through Cloudflare. Its terms may limit serving large amounts of audio.
@@ -315,11 +315,11 @@ Browsers only allow the microphone on https addresses or on the computer itself.
 
 You can set this up before singing. Open the stage, choose "Use a phone as a mic" on the preparation screen, scan the QR code with the phone and choose "Turn on mic". Each phone counts as one singer. If the phone cannot connect, the screen takes you to the "Network" settings.
 
-| Method | Good for | How |
-|---|---|---|
-| Built-in self-signed certificate | Use at home only | On by default for "Living room", "Party" and "Server". For "Just me", turn it on under Settings → "Network" → "HTTPS mode". The address is `https://<IP>:7843`. Each phone installs the certificate once, with steps on the screen |
-| Tailscale | No certificate to install, or connecting home from outside | Add both the host and the phones to Tailscale and choose Tailscale in the settings. Tailscale provides the certificate |
-| Caddy | You have a domain | See below |
+| Method                           | Good for                                                   | How                                                                                                                                                                                                                                |
+| -------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Built-in self-signed certificate | Use at home only                                           | On by default for "Living room", "Party" and "Server". For "Just me", turn it on under Settings → "Network" → "HTTPS mode". The address is `https://<IP>:7843`. Each phone installs the certificate once, with steps on the screen |
+| Tailscale                        | No certificate to install, or connecting home from outside | Add both the host and the phones to Tailscale and choose Tailscale in the settings. Tailscale provides the certificate                                                                                                             |
+| Caddy                            | You have a domain                                          | See below                                                                                                                                                                                                                          |
 
 ```sh
 KARAOKE_DOMAIN=karaoke.example.com caddy run --config packaging/caddy/Caddyfile
@@ -342,11 +342,11 @@ If the reverse proxy is on another computer or in another container, add `--trus
 
 One computer can do everything. If you have more, you can split three jobs between them and change it at any time:
 
-| Job | What it needs |
-| --- | --- |
+| Job                                     | What it needs                                          |
+| --------------------------------------- | ------------------------------------------------------ |
 | Singing: playback, microphones, scoring | The computer with the screen, speakers and microphones |
-| Storing songs | A computer with a lot of disk space that is usually on |
-| Processing new songs | A computer with an NVIDIA graphics card |
+| Storing songs                           | A computer with a lot of disk space that is usually on |
+| Processing new songs                    | A computer with an NVIDIA graphics card                |
 
 Install Karaoke Anything on each of them. Under Settings → "Other computers", choose where this computer's songs are stored and who processes new songs. One computer can do both, or two can share the jobs. You can connect up to 8 computers for processing: each song goes to one that is free. The song library can also pass new songs on to other computers.
 
@@ -391,12 +391,12 @@ When you no longer need it, remove the laptop under "Other computers" on the hom
 
 The amplifier sends the voices straight to the speakers, and the computer only provides music and video. "Mic setup" is part of the first setup and of Settings → "Audio". One choice sets monitoring, effects, backing track removal, howling suppression and scoring together.
 
-| Setup | Wiring | Option | Scoring |
-|---|---|---|---|
-| One channel per microphone | Microphones → mixer or multichannel audio interface → USB → computer. Computer audio output → amplifier | "Amp or mixer, with a separate signal per mic" | Each singer gets their own score |
-| The amplifier's output | Amplifier REC OUT or AUX OUT → computer line in. Computer audio output or HDMI → amplifier | "Amp, with all mics mixed into one signal" | Works for one singer. Two or more get the same score |
-| No signal to the computer | The computer only connects to the amplifier over HDMI or AUX. A phone or computer microphone is placed in the room | "Amp, with no signal to the computer" | Less accurate, and everyone gets the same score |
-| No scoring | The computer only connects to the amplifier over HDMI or AUX | "Playback only, no mics" | None, and Karaoke Anything does not ask for microphone access |
+| Setup                      | Wiring                                                                                                             | Option                                         | Scoring                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------- |
+| One channel per microphone | Microphones → mixer or multichannel audio interface → USB → computer. Computer audio output → amplifier            | "Amp or mixer, with a separate signal per mic" | Each singer gets their own score                              |
+| The amplifier's output     | Amplifier REC OUT or AUX OUT → computer line in. Computer audio output or HDMI → amplifier                         | "Amp, with all mics mixed into one signal"     | Works for one singer. Two or more get the same score          |
+| No signal to the computer  | The computer only connects to the amplifier over HDMI or AUX. A phone or computer microphone is placed in the room | "Amp, with no signal to the computer"          | Less accurate, and everyone gets the same score               |
+| No scoring                 | The computer only connects to the amplifier over HDMI or AUX                                                       | "Playback only, no mics"                       | None, and Karaoke Anything does not ask for microphone access |
 
 - **Echo and effects:** by default the amplifier adds them, and Karaoke Anything does not play the microphones. Only when each microphone has its own signal can Karaoke Anything add reverb and echo instead. Turn down the amplifier's echo in that case. Do not use Karaoke Anything's effects when recording from REC OUT, because the sound loops back.
 - **Volume:** set the main volume once and leave it. Balance music and voices on the amplifier. Karaoke Anything's output does not change with the microphones. Keep the volume of Windows and the TV fixed too.
@@ -407,12 +407,20 @@ The amplifier sends the voices straight to the speakers, and the computer only p
 
 ## TV
 
-- **Cast from Chrome:** open `http://localhost:7800` on the host computer and press the cast button at the top. The stage opens on a Chromecast or a TV with Google Cast, and the computer stays the remote. Microphones connected to the computer do not work this way.
-- **Cast with microphones:** open the stage in Chrome or Edge, then choose Cast from the menu of the browser and cast the tab. The sound of microphones and songs stays on time best if the speakers are connected to the computer.
-- **Browser of the TV:** open `http://<address of the host>:7800/stage`. Songs play there without HTTPS.
+Press the cast button at the top of the page, in any browser and on any device. Songs are then chosen there as usual, and the TV shows the stage.
+
+- **Chromecast and TVs with Google Cast** are found by themselves. The server starts the stage there, so this also works in Firefox and Safari, which cannot cast. The TV and the server must be in the same network. In Docker, the server needs `network_mode: host` to find them.
+- **Every other TV, game console or tablet with a browser:** open `http://<address of the host>:7800/tv` there and press the button. The screen shows a code; choose the same code in the list of the cast button.
+- **Cast the tab from Chrome or Edge:** the way to go for microphones that are connected to the computer. Open the stage, choose Cast from the menu of the browser and cast the tab.
 - **Jellyfin app:** see [Music servers](#music-servers).
 
-None of this has been tried on a real TV yet.
+If the host plays the sound itself, it does not come from the TV. Choose Settings → Audio → Audio engine → Browser for that.
+
+A TV gets the rights of a member, never those of the owner, for 30 days. Each one is listed under Settings with the API tokens and can be removed there.
+
+A Chromecast opens the page with [DashCast](https://github.com/stestagg/dashcast), a public app that is not part of this project. It gets the address of the stage in your network and a ticket that works once.
+
+Casting was tested with Firefox and a simulated Chromecast, not with a real TV yet.
 
 ## Kiosk
 
@@ -449,12 +457,12 @@ There are no installers for Android or iOS. The reasons and the plan are in [app
 
 You need [Rust](https://rustup.rs) 1.92 or newer, [Node.js](https://nodejs.org) 22.12 or newer and pnpm 11 or newer. Leave about 15 GB of free space, or 25 GB if you also build the debug version and the tests.
 
-| System | Also needed |
-|---|---|
-| Windows | "Desktop development with C++" from [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) |
-| macOS | `xcode-select --install` |
-| Debian, Ubuntu | `sudo apt install build-essential pkg-config libasound2-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf file` |
-| Arch Linux | `sudo pacman -S --needed base-devel git rust nodejs pnpm clang alsa-lib webkit2gtk-4.1 gtk3 libayatana-appindicator librsvg gst-libav gst-plugins-bad gst-plugins-good`. Building the WebAssembly part again also needs `rust-wasm` |
+| System         | Also needed                                                                                                                                                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows        | "Desktop development with C++" from [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)                                                                                                         |
+| macOS          | `xcode-select --install`                                                                                                                                                                                                            |
+| Debian, Ubuntu | `sudo apt install build-essential pkg-config libasound2-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf file`                                                                               |
+| Arch Linux     | `sudo pacman -S --needed base-devel git rust nodejs pnpm clang alsa-lib webkit2gtk-4.1 gtk3 libayatana-appindicator librsvg gst-libav gst-plugins-bad gst-plugins-good`. Building the WebAssembly part again also needs `rust-wasm` |
 
 ```powershell
 ./scripts/build.ps1                    # Windows
@@ -487,6 +495,7 @@ Once you have a certificate:
 ## Troubleshooting
 
 **A phone cannot connect**
+
 1. The phone and the computer must be on the same Wi-Fi, and not on a guest network.
 2. Turn on "Local network access" under Settings → "Network".
 3. If it still does not connect, go to Windows Security → Firewall & network protection → Allow an app through firewall, and tick "Private" for `karaoke`.

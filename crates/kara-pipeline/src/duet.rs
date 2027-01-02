@@ -641,7 +641,19 @@ pub(crate) fn borrow(lines: &mut [Line], from: &[Line]) -> bool {
             last = Some(p)
         }
     }
+    first_is_a(lines);
     true
+}
+
+/// `A` is whoever sings first, as in lyrics without singers. Sources begin with either.
+fn first_is_a(lines: &mut [Line]) {
+    let two = lines.iter().all(|l| matches!(l.part, Part::A | Part::B | Part::All));
+    let first = lines.iter().find(|l| !l.background && l.part != Part::All).map(|l| l.part);
+    if two && first == Some(Part::B) {
+        for l in lines.iter_mut().filter(|l| l.part != Part::All) {
+            l.part = Singers::other(l.part)
+        }
+    }
 }
 
 /// Whether the two sing different notes for a good part of a line. An octave is the same melody.
@@ -810,6 +822,12 @@ mod tests {
         ];
         let mut x = sheet(&plain);
         assert!(borrow(&mut x, &rich));
+        assert_eq!(parts(&x), [A, All, All, All, All, B, A]);
+        // Whoever sings first is A, also if the source calls them B.
+        let mut other = rich.clone();
+        other.iter_mut().filter(|l| l.part != All).for_each(|l| l.part = Singers::other(l.part));
+        let mut x = sheet(&plain);
+        assert!(borrow(&mut x, &other));
         assert_eq!(parts(&x), [A, All, All, All, All, B, A]);
         // Two names but no line for both is less than the other source knows.
         let mut x = sheet(&plain);

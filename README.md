@@ -66,7 +66,7 @@ Paste a link to a song, an album or a public playlist. Spotify is asked for the 
 | Duets | With an optional model, a man and a woman each get their own lyrics timing and pitch guide, and you choose whose original voice to hear. Alone, you are scored only on the line you sing |
 | Recording and video | Choose for each song whether to record it, and anybody can opt out. Listen to the voices together or separately, and export a landscape or portrait MP4 with lyrics, singer cards and an optional pitch line. Made in the browser, nothing is uploaded |
 | Sound | Key and speed changes, guide vocals, microphone effects, echo cancelling and howling suppression |
-| TV | Cast the stage from Chrome, open it in the browser of the TV, or sing in a Jellyfin app |
+| TV | Cast the stage from any browser, open it in the browser of the TV, or sing in a Jellyfin app |
 | Phones | Scan a QR code to queue songs, control the stage, send animated reactions or use the phone as a microphone. No app, no account needed |
 | Online rooms | Friends open a link in their browser and sing the same song at the same time, with a waiting room, a live ranking and shared results. Others can watch and listen |
 | Your way | Sing alone, in the living room, at a party or with friends far away: each scenario remembers its settings. Change the look with skins, from colors to pictures, sounds and CSS |

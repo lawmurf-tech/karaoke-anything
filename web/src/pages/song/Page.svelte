@@ -13,6 +13,7 @@
     Target,
     Trash2,
     UsersRound,
+    ListChecks,
   } from '@lucide/svelte';
   import { askAdd } from '@/app/queue/ask.svelte';
   import { listen } from '@/app/queue/sound.svelte';
@@ -54,6 +55,7 @@
   import WrongLyrics from './WrongLyrics.svelte';
   import Listen from '../songs/Listen.svelte';
   import Duet from './Duet.svelte';
+  import Parts from '@/app/queue/Parts.svelte';
   import DuetModel from '@/lib/ui/DuetModel.svelte';
 
   let { params }: { params: Record<string, string> } = $props();
@@ -71,6 +73,7 @@
     listing = $state(false),
     upgrading = $state(false),
     pairing = $state(false),
+    parting = $state(false),
     busy = $state(false),
     editing = $state(false),
     form = $state({ title: '', artist: '', tags: '' });
@@ -611,6 +614,15 @@
             }}
           >
             <UsersRound size={20} />{t('editor.duet.title')}
+          </Button>{/if}{#if !simple && song.readiness.lyrics && !song.away}<Button
+            variant="ghost"
+            disabled={!!job}
+            onclick={() => {
+              more = false;
+              parting = true;
+            }}
+          >
+            <ListChecks size={20} />{t('stage.ready.parts')}
           </Button>{/if}{/if}
       {#if !simple}<Button variant="ghost" href="/songs/{song.id}/ranking">
           <MicVocal size={20} />{t('editor.info.ranking')}
@@ -642,6 +654,7 @@
         </Button>{/if}
     </div>
   </Sheet>
+  <Parts bind:open={parting} {song} onsaved={() => void load(params.id)} />
   <Duet
     bind:open={pairing}
     {song}

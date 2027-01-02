@@ -28,6 +28,9 @@ public class VideoTask(
 {
     /// <summary>Raise it when videos look different, so that they are made again.</summary>
     private const int Look = 1;
+
+    /// <summary>The same for duets only.</summary>
+    private const string DuetLook = "\nduet 2";
     private const long SpareBytes = 2L << 30;
     private static readonly TimeSpan _checkAgain = TimeSpan.FromHours(20);
 
@@ -325,7 +328,7 @@ public class VideoTask(
         }
     }
 
-    private static string Stamp(Song s, string background) => Hash(string.Join('\n', Look, background, s.Title, s.Artist, s.Album, s.DurationMs, s.HideLyrics, s.Music, s.Singer, s.Cover, s.Video));
+    private static string Stamp(Song s, string background) => Hash(string.Join('\n', Look, background, s.Title, s.Artist, s.Album, s.DurationMs, s.HideLyrics, s.Music, s.Singer, s.Cover, s.Video) + (s.Parts > 1 ? DuetLook : string.Empty));
 
     private static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 

@@ -70,6 +70,7 @@ pub struct App {
     pub rendering: tokio::sync::Semaphore,
     pub backups: crate::api::backup::State,
     pub music_servers: crate::music_servers::State,
+    pub tvs: crate::tvs::Tvs,
     pub shutdown: CancellationToken,
     pub tasks: TaskTracker,
 }
@@ -166,6 +167,7 @@ impl App {
             rendering: tokio::sync::Semaphore::new(2),
             backups: Default::default(),
             music_servers: Default::default(),
+            tvs: Default::default(),
             shutdown: CancellationToken::new(),
             tasks: TaskTracker::new(),
         }

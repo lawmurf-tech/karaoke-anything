@@ -1411,6 +1411,7 @@ export default {
     name_hint: 'Helps you tell programs apart, such as “Stream controls”.',
     scope: 'Permissions',
     read: { l: 'Read only', h: 'Look up songs and see the room’s status.' },
+    tv: { l: 'TV' },
     control: { l: 'Can control', h: 'Also add songs, control playback and manage your playlists.' },
     expires: 'Expires',
     days: '{n} {n|day|days}',
