@@ -8,6 +8,22 @@
     "category": "Music",
     "versions": [
       {
+        "version": "1.2.0.12",
+        "changelog": "",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/lawmurf-tech/karaoke-anything/plugin-repo/karaoke-anything_1.2.0.12.zip",
+        "checksum": "97d6af3e068a7ca54325324cd3075cd6",
+        "timestamp": "2027-01-02T16:46:35Z"
+      },
+      {
+        "version": "1.2.0.10",
+        "changelog": "",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/lawmurf-tech/karaoke-anything/plugin-repo/karaoke-anything_1.2.0.10.zip",
+        "checksum": "13d9d71b91812c1bde88a9e85a2825c7",
+        "timestamp": "2027-01-02T16:46:39Z"
+      },
+      {
         "version": "1.1.0.12",
         "changelog": "",
         "targetAbi": "12.0.0.0",
